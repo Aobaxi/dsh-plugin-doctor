@@ -1,5 +1,9 @@
 # dsh-plugin-doctor
 
+![Language](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-green)
+![Status](https://img.shields.io/badge/status-active-brightgreen)
+
 DeepSeek Harness（DSH）装插件之后的**自检工具**：查有没有跟别人撞车。
 
 装了新插件，功能却「莫名其妙不见了」？八成是撞了——后注册的会被宿主静默拒掉：
