@@ -2,6 +2,7 @@
 
 ![Language](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-green)
+![CI](https://github.com/Aobaxi/dsh-plugin-doctor/actions/workflows/ci.yml/badge.svg)
 ![Status](https://img.shields.io/badge/status-active-brightgreen)
 
 DeepSeek Harness（DSH）装插件之后的**自检工具**：查有没有跟别人撞车。
