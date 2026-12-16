@@ -14,7 +14,8 @@
  */
 
 import { existsSync, readdirSync, readFileSync, lstatSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { homedir } from 'node:os'
 
 const HOME = process.env.DSH_HOME || join(homedir(), '.dsh')
@@ -64,11 +65,14 @@ function patchIds(src) {
   return out
 }
 
+let checked = 0
 for (const profile of profiles) {
   const root = join(PROFILES, profile)
   const pkgFile = join(root, 'package.json')
   if (!existsSync(pkgFile)) continue
-  const pkg = json(pkgFile) || {}
+  const pkg = json(pkgFile)
+  if (!pkg) { warn(`无法读取配置：${profile}`); continue }
+  checked += 1
   const deps = { ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}) }
   const bundles = pkg.dsh?.profile?.bundles || []
 
@@ -86,7 +90,14 @@ for (const profile of profiles) {
   // ② 本地依赖指向的目录在不在
   for (const [name, spec] of Object.entries(deps)) {
     if (!String(spec).startsWith('file:')) continue
-    const target = String(spec).slice(5).replace(/^\/+/, '')
+    const location = String(spec)
+    let target
+    try {
+      target = location.startsWith('file://') ? fileURLToPath(location) : resolve(root, location.slice(5))
+    } catch {
+      warn('无法解析本地依赖：' + name)
+      continue
+    }
     if (!existsSync(target)) warn(`依赖「${name}」指向 ${target}，目录不存在`)
     if (!bundles.includes(name)) console.log(`  ! 「${name}」装在 dependencies 里，但不在 dsh.profile.bundles（只装不启用）`)
   }
@@ -153,6 +164,8 @@ for (const profile of profiles) {
     + [...seen.patch.values()].filter((v) => v.length > 1).length
   if (!total) ok('工具名 / 路由 / 面板 id / patch id 都没有重复')
 }
+
+if (!checked) warn('未找到可检查的 profile，请检查 DSH_HOME 和配置名')
 
 // ⑥ 宿主日志里的现场证据
 const logFile = join(HOME, 'logs', 'desktop-next.log')

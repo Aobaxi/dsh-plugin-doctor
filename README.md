@@ -1,9 +1,9 @@
 # dsh-plugin-doctor
 
-DSH 装完插件跑一下，看有没有跟别人撞车。
+扫描 DeepSeek Harness 的插件声明和宿主日志，定位重名工具、重复路由、缺失的本地依赖和面板冲突。
 
 ```bash
-node ~/.dsh/plugin-doctor.mjs
+node plugin-doctor.mjs
 ```
 
 装上插件、功能却莫名其妙不见了，十有八九是撞了——后注册的那个被宿主静默拒掉，日志里只留一行：
@@ -40,7 +40,7 @@ node ~/.dsh/plugin-doctor.mjs desktop   # 只看某一个
 & "$env:USERPROFILE\.dsh\dsh-runtimes\<runtime>\dependencies\node\bin\node.exe" "$env:USERPROFILE\.dsh\plugin-doctor.mjs"
 ```
 
-退出码 `0` 干净，`1` 有冲突。挂到启动脚本或者 CI 里都能用。
+退出码 `0` 表示已检查且未发现冲突，`1` 表示发现问题或没有可检查的配置。挂到启动脚本或者 CI 里都能用。
 
 ## 输出
 
@@ -81,6 +81,10 @@ bundles: dsh-web-ui, dsh-bili-pond, dsh-heart
 只扫 `node_modules/dsh-*` 开头的目录，不是 `dsh-` 前缀的插件不在范围里。
 
 工具名正则要求 snake_case 且带下划线，驼峰命名的查不出来。
+
+## 回归测试
+
+`node --test test.mjs` 在临时目录生成两份插件声明，检查找不到配置、相对路径与重名工具三种情况。不会读取个人日志。
 
 ## License
 
