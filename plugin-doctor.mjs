@@ -13,7 +13,7 @@
  * 退出码：0 干净；1 有冲突
  */
 
-import { existsSync, readdirSync, readFileSync, lstatSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { homedir } from 'node:os'
@@ -80,10 +80,12 @@ for (const profile of profiles) {
   console.log(`bundles: ${bundles.length ? bundles.join(', ') : '(空)'}`)
 
   // ① 登记的 bundle 有没有实体（@deepseek-ai/* 是宿主自带的，不在 node_modules 里）
+  const missingBundles = new Set()
   for (const b of bundles) {
     const dir = join(root, 'node_modules', b)
     if (existsSync(dir)) continue
     if (b.startsWith('@deepseek-ai/') || b === 'dshmarket') continue
+    missingBundles.add(b)
     warn(`bundle「${b}」登记了，但 node_modules 里没有它`)
   }
 
@@ -104,9 +106,17 @@ for (const profile of profiles) {
 
   // ③ 收集所有插件的占用
   const nm = join(root, 'node_modules')
-  const dirs = existsSync(nm)
-    ? readdirSync(nm).filter((n) => n.startsWith('dsh-') && lstatSync(join(nm, n)).isDirectory())
-    : []
+  const dirs = []
+  for (const name of existsSync(nm) ? readdirSync(nm) : []) {
+    if (!name.startsWith('dsh-') || missingBundles.has(name)) continue
+    try {
+      // Follow npm links and Windows junctions without walking nested directories.
+      if (statSync(join(nm, name)).isDirectory()) dirs.push(name)
+      else if (bundles.includes(name)) warn(`插件「${name}」没有指向目录`)
+    } catch (err) {
+      warn(`无法检查插件目录「${name}」(${err.code})`)
+    }
+  }
   const seen = { tools: new Map(), routes: new Map(), panels: new Map(), patch: new Map() }
   const add = (kind, key, who) => {
     if (!seen[kind].has(key)) seen[kind].set(key, [])

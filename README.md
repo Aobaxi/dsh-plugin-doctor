@@ -78,13 +78,13 @@ bundles: dsh-web-ui, dsh-bili-pond, dsh-heart
 
 只在 Windows 上验证过。Linux/macOS 上 `DSH_HOME` 那段逻辑是通的，但宿主日志文件名可能不一样。
 
-只扫 `node_modules/dsh-*` 开头的目录，不是 `dsh-` 前缀的插件不在范围里。
+只扫 `node_modules/dsh-*` 目录，包括指向目录的符号链接和 Windows 目录联接。链接失效时会报告问题。
 
 工具名正则要求 snake_case 且带下划线，驼峰命名的查不出来。
 
 ## 回归测试
 
-`node --test test.mjs` 在临时目录生成两份插件声明，检查找不到配置、相对路径与重名工具三种情况。不会读取个人日志。
+`node --test test.mjs` 在临时目录生成两份插件声明，检查找不到配置、相对路径、重名工具、链接目录和失效链接。不会读取个人日志。
 
 ## License
 
